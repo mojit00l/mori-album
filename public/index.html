@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8f4fb">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="iMoments — an unlimited private cloud photo album PWA powered by Cloudflare Workers, D1 and a private Telegram channel. Made by Mori with ❤️">
+  <meta name="apple-mobile-web-app-title" content="iMoments">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="iMoments — Unlimited Private Cloud Photo Album">
+  <meta property="og:description" content="Your own private Google Photos alternative on Cloudflare Workers + D1 + a private Telegram channel.">
+  <title>iMoments</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.6 7.6 0 0 0-2.6-1.5L14.2 3h-3.8l-.4 2.2a7.6 7.6 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.7 7.7 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.2h3.8l.4-2.2a7.6 7.6 0 0 0 2.6-1.5l2.2.9 1.9-3.3-1.9-1.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15.5v-4m0 0l-1.8 1.8M12 11.5l1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4.5 17l5-4.8 3.5 3.2 2.8-2.4 4.3 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="7.5" y="12.5" width="3" height="2.6" rx=".6" fill="currentColor"/><rect x="13" y="12.5" width="3" height="2.6" rx=".6" fill="currentColor" opacity=".55"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 8.2A2.7 2.7 0 0 1 6.2 5.5h3.4l2 2.3h6.2a2.7 2.7 0 0 1 2.7 2.7v6.8a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V8.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2A1.7 1.7 0 0 1 11.2 3.5h1.6a1.7 1.7 0 0 1 1.7 1.7V7M6.5 7l.9 11.6a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9L17.5 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.5 15.5L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8.5 8.5M11 6.5H6.8A2.3 2.3 0 0 0 4.5 8.8v8.4a2.3 2.3 0 0 0 2.3 2.3h8.4a2.3 2.3 0 0 0 2.3-2.3V13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-masonry" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="10" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="12" width="7" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="16" width="7" height="4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2l7 2.8v5.4c0 4.2-2.9 7.6-7 9.4-4.1-1.8-7-5.2-7-9.4V6l7-2.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.3 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.3-3.6-8.5S9.6 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.3 5.8 12 5.8 21.2 12 21.2 12 17.7 18.2 12 18.2 2.8 12 2.8 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.8 12.2V5.6a1.8 1.8 0 0 1 1.8-1.8h6.6l8 8a1.8 1.8 0 0 1 0 2.6l-6.4 6.4a1.8 1.8 0 0 1-2.6 0l-7.4-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.2 3.8h5.6l-.7 5.1 3 3.2v1.6h-5.2V20l-1 1-1-1v-6.3H4.7v-1.6l3-3.2-.7-5.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.8 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4.2-1L19 8.2a2.1 2.1 0 0 0-3-3L5.2 16 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.2 6.2l3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="bg-orb bg-orb-a" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-b" aria-hidden="true"></div>
+
+<!-- ============================== BOOT / SPLASH ============================== -->
+<section id="screen-boot" class="screen screen-center splash-screen">
+  <div class="splash-stage">
+    <div class="splash-orbit" aria-hidden="true">
+      <span class="splash-ring ring-1"></span>
+      <span class="splash-ring ring-2"></span>
+      <span class="splash-ring ring-3"></span>
+      <span class="splash-bubble bub-1"></span>
+      <span class="splash-bubble bub-2"></span>
+      <span class="splash-bubble bub-3"></span>
+      <span class="splash-bubble bub-4"></span>
+      <div class="splash-lens"><img src="/icon-192.png" width="150" height="150" alt="iMoments"></div>
+    </div>
+    <div class="splash-name">iMoments</div>
+    <div class="splash-shimmer" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="splash-footer"><span dir="ltr">Made by Mori with <span class="heart">❤</span></span></div>
+</section>
+
+<!-- ============================== LOGIN ============================== -->
+<section id="screen-login" class="screen screen-center" hidden>
+  <div class="utility-bar">
+    <button class="icon-btn glass-btn" type="button" data-action="toggle-lang" data-i18n-title="langToggle" title="فا"><svg class="ico"><use href="#i-globe"/></svg><span class="lang-code" data-lang-code>فا</span></button>
+    <button class="icon-btn glass-btn theme-toggle" type="button" data-action="toggle-theme" data-i18n-title="themeToggle" title="Theme"><svg class="ico ico-sun"><use href="#i-sun"/></svg><svg class="ico ico-moon"><use href="#i-moon"/></svg></button>
+  </div>
+  <div class="auth-card glass">
+    <div class="orb orb-lg"></div>
+    <h1 class="auth-title">iMoments</h1>
+    <p class="auth-sub" data-i18n="loginSub">Enter your password to unlock your private album.</p>
+    <form id="login-form" class="auth-form" autocomplete="off" novalidate>
+      <div class="field has-icon">
+        <svg class="ico field-ico"><use href="#i-lock"/></svg>
+        <input id="login-password" type="password" data-i18n-placeholder="passwordPlaceholder" placeholder="Password" autocomplete="current-password" required>
+      </div>
+      <div id="login-error" class="form-error" role="alert" hidden></div>
+      <button id="login-btn" class="btn btn-primary btn-block" type="submit">
+        <span data-i18n="unlock">Unlock</span>
+      </button>
+    </form>
+    <div class="credit credit-center" data-i18n-html="footer"></div>
+  </div>
+</section>
+
+<!-- ============================== SETUP WIZARD ============================== -->
+<section id="screen-wizard" class="screen screen-center screen-scroll" hidden>
+  <div class="utility-bar wizard-utility">
+    <button class="icon-btn glass-btn" type="button" data-action="toggle-lang" data-i18n-title="langToggle" title="فا"><svg class="ico"><use href="#i-globe"/></svg><span class="lang-code" data-lang-code>فا</span></button>
+    <button class="icon-btn glass-btn theme-toggle" type="button" data-action="toggle-theme" data-i18n-title="themeToggle" title="Theme"><svg class="ico ico-sun"><use href="#i-sun"/></svg><svg class="ico ico-moon"><use href="#i-moon"/></svg></button>
+  </div>
+  <div class="wizard-card glass">
+    <div class="wizard-head">
+      <div class="orb orb-lg"></div>
+      <div>
+        <h1 class="wizard-title" data-i18n="wizardTitle">Set up iMoments</h1>
+        <p class="wizard-sub" data-i18n="wizardSub">Three quick steps — about 2 minutes. Your photos go straight to your own private Telegram channel.</p>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step" id="wstep-1" data-state="active">
+      <div class="step-rail"><span class="step-num">1</span></div>
+      <div class="step-body">
+        <div class="step-head">
+          <h2 class="step-title" data-i18n="step1Title">Connect your Telegram bot</h2>
+          <span class="step-badge badge-ok" id="w1-badge" hidden></span>
+        </div>
+        <p class="step-guide" data-i18n-html="step1Guide">1. Open @BotFather on Telegram and send /newbot (or /token for an existing bot).<br>2. Copy the token it gives you and paste it below.</p>
+        <div class="row-wrap">
+          <a class="btn btn-ghost" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">
+            <svg class="ico"><use href="#i-external"/></svg><span data-i18n-html="openBotFather">Open @BotFather</span>
+          </a>
+        </div>
+        <div class="field inline-form">
+          <input id="w1-token" type="password" autocomplete="off" spellcheck="false" dir="ltr" data-i18n-placeholder="tokenPlaceholder" placeholder="123456789:AAH…">
+          <button class="btn btn-primary" type="button" id="w1-verify"><span data-i18n="verify">Verify</span></button>
+        </div>
+        <div class="form-error" id="w1-error" role="alert" hidden></div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="wstep-2" data-state="locked">
+      <div class="step-rail"><span class="step-num">2</span></div>
+      <div class="step-body">
+        <div class="step-head">
+          <h2 class="step-title" data-i18n="step2Title">Create a private channel &amp; connect it</h2>
+          <span class="step-badge badge-ok" id="w2-badge" hidden></span>
+        </div>
+        <p class="step-guide" data-i18n-html="step2Guide">1. Create a private Telegram channel, then add your bot as an Admin (Post messages + Delete messages).<br>2. Send any message like “hi” in the channel, then tap Auto-Detect.</p>
+        <div class="row-wrap">
+          <button class="btn btn-primary" type="button" id="w2-detect"><svg class="ico"><use href="#i-cloud"/></svg><span data-i18n="autoDetect">Auto-Detect Channel</span></button>
+        </div>
+        <div class="manual-channel">
+          <label class="mini-label" for="w2-channel" data-i18n="manualLabel">or paste the Channel ID manually</label>
+          <div class="field inline-form">
+            <input id="w2-channel" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" placeholder="-1001234567890">
+            <button class="btn btn-ghost" type="button" id="w2-save"><span data-i18n="save">Save</span></button>
+          </div>
+        </div>
+        <div class="form-error" id="w2-error" role="alert" hidden></div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="wstep-3" data-state="locked">
+      <div class="step-rail"><span class="step-num">3</span></div>
+      <div class="step-body">
+        <div class="step-head">
+          <h2 class="step-title" data-i18n="step3Title">Set your unlock password</h2>
+        </div>
+        <p class="step-guide" data-i18n-html="step3Guide">This password protects the album on this site. Only a PBKDF2-SHA256 hash (100,000 iterations) is stored — never the password itself.</p>
+        <div class="field">
+          <input id="w3-password" type="password" autocomplete="new-password" data-i18n-placeholder="pwPlaceholder" placeholder="New password (min 8 characters)">
+        </div>
+        <div class="field">
+          <input id="w3-confirm" type="password" autocomplete="new-password" data-i18n-placeholder="pwConfirmPlaceholder" placeholder="Repeat password">
+        </div>
+        <div class="form-error" id="w3-error" role="alert" hidden></div>
+        <div class="row-wrap">
+          <button class="btn btn-primary btn-lg" type="button" id="w3-finish"><svg class="ico"><use href="#i-shield"/></svg><span data-i18n="finish">Finish &amp; Open Album</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="credit credit-center" data-i18n-html="footer"></div>
+  </div>
+</section>
+
+<!-- ============================== APP ============================== -->
+<section id="screen-app" class="screen app-screen" hidden>
+  <header class="topbar">
+    <button class="icon-btn glass-btn menu-btn" type="button" data-action="toggle-sidebar" aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+    <div class="brand">
+      <img src="/icon-192.png" class="brand-lens-icon" width="36" height="36" alt="iMoments">
+      <div class="brand-text">
+        <div class="brand-title">iMoments</div>
+        <span class="cloud-badge">Cloud</span>
+      </div>
+    </div>
+    <div class="search-box">
+      <svg class="ico search-ico"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" placeholder="Search photos, albums, tags…">
+      <button class="search-clear" type="button" id="search-clear" aria-label="Clear" hidden><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn glass-btn lang-btn" type="button" data-action="toggle-lang" data-i18n-title="langToggle" title="فا"><span class="lang-code" data-lang-code>فا</span></button>
+      <button class="icon-btn glass-btn theme-toggle" type="button" data-action="toggle-theme" data-i18n-title="themeToggle" title="Theme"><svg class="ico ico-sun"><use href="#i-sun"/></svg><svg class="ico ico-moon"><use href="#i-moon"/></svg></button>
+      <button class="icon-btn glass-btn" type="button" data-action="lock" data-i18n-title="lock" title="Lock"><svg class="ico"><use href="#i-lock"/></svg></button>
+      <button class="btn btn-primary" type="button" data-action="open-upload"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="upload">Upload</span></button>
+    </div>
+    <input id="file-input" type="file" accept="image/*,application/pdf" multiple hidden>
+  </header>
+
+  <div class="shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="side-status">
+        <span class="status-pill"><svg class="ico"><use href="#i-cloud"/></svg><span data-i18n="statusCloud">Telegram Cloud · Unlimited</span></span>
+      </div>
+      <div class="side-scroll" id="side-scroll">
+        <nav class="side-nav" aria-label="Library">
+          <div class="side-label" data-i18n="library">LIBRARY</div>
+          <button class="nav-item" type="button" data-view="all"><svg class="ico"><use href="#i-image"/></svg><span data-i18n="allPhotos">All Photos</span></button>
+          <button class="nav-item" type="button" data-view="favorites"><svg class="ico"><use href="#i-heart"/></svg><span data-i18n="favorites">Favorites</span></button>
+          <button class="nav-item" type="button" data-view="recent"><svg class="ico"><use href="#i-clock"/></svg><span data-i18n="recent">Recent</span></button>
+          <button class="nav-item" type="button" data-view="date"><svg class="ico"><use href="#i-calendar"/></svg><span data-i18n="byDate">By Date</span></button>
+        </nav>
+        <div class="side-albums">
+          <div class="side-label-row">
+            <span class="side-label" data-i18n="albums">ALBUMS</span>
+            <button class="mini-btn" type="button" data-action="new-album" data-i18n-title="newAlbum" title="New album"><svg class="ico"><use href="#i-plus"/></svg></button>
+          </div>
+          <div id="albums-nav" class="albums-nav"></div>
+        </div>
+      </div>
+      <div class="side-footer">
+        <button class="nav-item" type="button" data-action="open-settings"><svg class="ico"><use href="#i-gear"/></svg><span data-i18n="settings">Settings</span></button>
+        <div class="credit" data-i18n-html="footer"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="content-head">
+        <div class="content-title-wrap">
+          <h1 class="content-title" id="content-title">All Photos</h1>
+          <div class="content-sub" id="content-sub"></div>
+        </div>
+        <div class="content-actions">
+          <button class="icon-btn glass-btn" type="button" id="edit-album-btn" data-i18n-title="editAlbumTitle" title="Edit album" hidden><svg class="ico"><use href="#i-pencil"/></svg></button>
+          <div class="segmented glass-pill" role="group">
+            <button class="seg-btn active" type="button" data-layout="masonry" data-i18n-title="viewMasonry" title="Masonry"><svg class="ico"><use href="#i-masonry"/></svg></button>
+            <button class="seg-btn" type="button" data-layout="grid" data-i18n-title="viewGrid" title="Grid"><svg class="ico"><use href="#i-grid"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <div class="load-more-wrap">
+        <button class="btn btn-ghost" type="button" id="load-more" hidden><span data-i18n="loadMore">Load more</span></button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile floating frosted-glass bottom navigation -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Album navigation">
+    <button class="mobile-nav-item active" type="button" data-mobile-nav="photos" data-view="all" data-i18n-title="allPhotos" title="All Photos">
+      <svg class="ico"><use href="#i-image"/></svg><span data-i18n="navPhotos">Photos</span>
+    </button>
+    <button class="mobile-nav-item" type="button" data-mobile-nav="albums" data-action="mobile-albums" data-i18n-title="albums" title="Albums">
+      <svg class="ico"><use href="#i-folder"/></svg><span data-i18n="navAlbums">Albums</span>
+    </button>
+    <button class="mobile-nav-item" type="button" data-mobile-nav="pinned" data-view="favorites" data-i18n-title="navPinned" title="Pinned">
+      <svg class="ico"><use href="#i-pin"/></svg><span data-i18n="navPinned">Pinned</span>
+    </button>
+    <button class="mobile-nav-item" type="button" data-mobile-nav="search" data-action="mobile-search" data-i18n-title="navSearch" title="Search">
+      <svg class="ico"><use href="#i-search"/></svg><span data-i18n="navSearch">Search</span>
+    </button>
+    <button class="mobile-nav-item" type="button" data-mobile-nav="settings" data-action="open-settings" data-i18n-title="settings" title="Settings">
+      <svg class="ico"><use href="#i-gear"/></svg><span data-i18n="navSettings">Settings</span>
+    </button>
+  </nav>
+
+  <div class="sync-pill" id="sync-pill"><span class="dot"></span><span data-i18n="statusSynced">Synced · D1 Index</span></div>
+
+  <!-- Drop overlay -->
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-card glass">
+      <div class="orb orb-lg"></div>
+      <svg class="ico drop-ico"><use href="#i-upload"/></svg>
+      <div class="drop-title" data-i18n="dropTitle">Drop to upload to Telegram Cloud</div>
+      <div class="drop-sub" data-i18n="dropSub">Original quality · 20 MB max per file</div>
+    </div>
+  </div>
+
+  <!-- Upload tray -->
+  <div class="upload-tray" id="upload-tray" hidden></div>
+</section>
+
+<!-- ============================== LIGHTBOX ============================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" hidden>
+  <div class="lb-main">
+    <div class="lb-top">
+      <div class="lb-title-wrap">
+        <div class="lb-title" id="lb-title"></div>
+        <div class="lb-counter" id="lb-counter"></div>
+      </div>
+      <div class="lb-actions" id="lb-actions" role="toolbar">
+        <button class="icon-btn lb-btn" type="button" id="lb-fav" data-i18n-title="favorite" title="Favorite" aria-label="Favorite"><svg class="ico"><use href="#i-heart"/></svg></button>
+        <button class="icon-btn lb-btn" type="button" id="lb-zoom" data-i18n-title="zoom" title="Zoom" aria-label="Zoom"><svg class="ico"><use href="#i-zoom"/></svg></button>
+        <a class="icon-btn lb-btn" id="lb-download" href="#" data-i18n-title="download" title="Download original" aria-label="Download original"><svg class="ico"><use href="#i-download"/></svg></a>
+        <button class="icon-btn lb-btn" type="button" id="lb-info-btn" data-i18n-title="editInfo" title="Details" aria-label="Details"><svg class="ico"><use href="#i-info"/></svg></button>
+        <button class="icon-btn lb-btn lb-del-mobile" type="button" id="lb-del" data-i18n-title="delete" title="Delete photo" aria-label="Delete photo"><svg class="ico"><use href="#i-trash"/></svg></button>
+      </div>
+      <button class="icon-btn lb-btn lb-close" type="button" id="lb-close" data-i18n-title="close" title="Close" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="lb-stage" id="lb-stage">
+      <img id="lb-img" alt="" draggable="false">
+    </div>
+    <button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous"><svg class="ico"><use href="#i-left"/></svg></button>
+    <button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next"><svg class="ico"><use href="#i-right"/></svg></button>
+  </div>
+  <aside class="lb-info" id="lb-info">
+    <div class="lb-info-head">
+      <h3 data-i18n="editInfo">Details</h3>
+      <button class="icon-btn lb-btn" type="button" id="lb-info-close" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="lb-info-body">
+      <div class="lb-meta" id="lb-meta"></div>
+      <div class="lb-move" id="lb-move">
+        <label class="mini-label lb-move-label" for="lb-album"><svg class="ico"><use href="#i-folder"/></svg><span data-i18n="moveToAlbum">Move to Album</span></label>
+        <div class="lb-move-row">
+          <select id="lb-album" class="select album-move-select"></select>
+          <span class="lb-move-status" id="lb-move-status" hidden aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+        </div>
+        <div class="lb-move-hint" data-i18n="moveInstantHint">Saves instantly when you pick an album</div>
+      </div>
+      <label class="mini-label" for="lb-tags" data-i18n="tagsLabel">Tags</label>
+      <input id="lb-tags" class="input" type="text" autocomplete="off" data-i18n-placeholder="tagsPlaceholder" placeholder="nature, trip, 2026">
+      <label class="mini-label" for="lb-caption" data-i18n="captionLabel">Caption</label>
+      <textarea id="lb-caption" class="input textarea" rows="3" data-i18n-placeholder="captionPlaceholder" placeholder="Add a note…"></textarea>
+      <div class="lb-info-actions">
+        <button class="btn btn-primary btn-block" type="button" id="lb-save"><span data-i18n="save">Save changes</span></button>
+        <button class="btn btn-danger btn-block" type="button" id="lb-delete"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="delete">Delete photo</span></button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ============================== SETTINGS MODAL ============================== -->
+<div class="modal-backdrop" id="settings-modal" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h2 id="settings-title" data-i18n="settingsTitle">Settings</h2>
+      <button class="icon-btn glass-btn" type="button" data-close-modal="settings-modal" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <section class="m-section">
+        <h3 class="m-title"><svg class="ico"><use href="#i-cloud"/></svg><span data-i18n="connection">Connection</span></h3>
+        <div class="kv"><span class="kv-k" data-i18n="botLabel">Telegram bot</span><span class="kv-v" id="set-bot">—</span></div>
+        <div class="kv"><span class="kv-k" data-i18n="channelLabel">Private channel</span><span class="kv-v" id="set-channel">—</span></div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" type="button" id="set-test"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="testConnection">Test Connection</span></button>
+        </div>
+        <div class="result-line" id="set-test-result" hidden></div>
+      </section>
+
+      <section class="m-section">
+        <h3 class="m-title"><svg class="ico"><use href="#i-shield"/></svg><span data-i18n="security">Security</span></h3>
+        <form id="set-password-form" autocomplete="off" novalidate>
+          <div class="field"><input id="set-current-pw" type="password" autocomplete="current-password" data-i18n-placeholder="currentPassword" placeholder="Current password"></div>
+          <div class="field"><input id="set-new-pw" type="password" autocomplete="new-password" data-i18n-placeholder="newPassword" placeholder="New password (min 8 characters)"></div>
+          <div class="row-wrap">
+            <button class="btn btn-ghost" type="submit">
+              <svg class="ico"><use href="#i-lock"/></svg><span data-i18n="updatePassword">Update password</span>
+            </button>
+          </div>
+        </form>
+        <div class="result-line" id="set-pw-result" hidden></div>
+      </section>
+
+      <section class="m-section">
+        <h3 class="m-title"><svg class="ico"><use href="#i-database"/></svg><span data-i18n="backup">Backup &amp; Restore</span></h3>
+        <p class="m-hint" data-i18n="exportHint">Metadata only — your photos stay in your Telegram channel; this JSON lets you restore albums, tags and favorites.</p>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" type="button" id="set-export"><svg class="ico"><use href="#i-download"/></svg><span data-i18n="exportIndex">Export Index (JSON)</span></button>
+          <button class="btn btn-ghost" type="button" id="set-import-btn"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n="importIndex">Import Index (JSON)</span></button>
+          <input id="set-import-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="result-line" id="set-import-result" hidden></div>
+      </section>
+
+      <section class="m-section m-section-last">
+        <div class="row-wrap row-between">
+          <span class="m-version">iMoments · <span id="set-version">v1.0.0</span></span>
+          <button class="btn btn-ghost" type="button" data-action="lock"><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="signOut">Lock album</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== UPLOAD MODAL ============================== -->
+<div class="modal-backdrop" id="upload-modal" hidden>
+  <div class="modal modal-sm glass" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-head">
+      <h2 id="upload-modal-title" data-i18n="uploadTitle">Upload photos</h2>
+      <button class="icon-btn glass-btn" type="button" data-close-modal="upload-modal" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="m-hint" data-i18n="uploadModalHint">Pick the destination album, then choose your files.</p>
+      <label class="mini-label" for="upload-album" data-i18n="uploadAlbumLabel">Add to album</label>
+      <div class="inline-form upload-album-row">
+        <select id="upload-album" class="select"></select>
+        <button class="btn btn-ghost" type="button" id="upload-new-album"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="newAlbum">New album</span></button>
+      </div>
+      <div class="row-wrap modal-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="upload-modal"><span data-i18n="cancel">Cancel</span></button>
+        <button class="btn btn-primary" type="button" id="upload-choose"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n="uploadChoose">Choose files</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== UPLOAD PROMPT (after picking photos) ============================== -->
+<div class="modal-backdrop" id="upload-prompt" hidden>
+  <div class="modal modal-sm prompt-modal glass" role="dialog" aria-modal="true" aria-labelledby="upload-prompt-title">
+    <div class="modal-head">
+      <h2 id="upload-prompt-title">Put them in an album?</h2>
+      <button class="icon-btn glass-btn" type="button" data-close-modal="upload-prompt" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="m-hint" data-i18n="promptHint">Name a new album and the whole batch lands in it — or pick an existing album.</p>
+      <div class="prompt-options" role="radiogroup" aria-labelledby="upload-prompt-title">
+        <section class="prompt-option is-active" id="prompt-new-card" role="radio" aria-checked="true" tabindex="0" data-prompt-mode="new">
+          <div class="prompt-option-head">
+            <span class="prompt-radio" aria-hidden="true"></span>
+            <span class="prompt-option-title"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="createAlbum">Create Album</span></span>
+            <span class="prompt-new-badge" data-i18n="promptNewBadge">New</span>
+          </div>
+          <div class="prompt-option-body">
+            <div class="inline-form prompt-name-row">
+              <span class="prompt-icon-preview" id="prompt-icon-preview" aria-hidden="true">📁</span>
+              <input id="prompt-album-name" class="input" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="promptAlbumPlaceholder" placeholder="Album name (e.g. Trip to Kish)">
+            </div>
+            <div class="emoji-row prompt-emoji-row" id="prompt-emoji-row" role="group" aria-label="Album icon"></div>
+          </div>
+        </section>
+        <section class="prompt-option" id="prompt-existing-card" role="radio" aria-checked="false" tabindex="0" data-prompt-mode="existing">
+          <div class="prompt-option-head">
+            <span class="prompt-radio" aria-hidden="true"></span>
+            <span class="prompt-option-title"><svg class="ico"><use href="#i-folder"/></svg><span data-i18n="existingAlbum">Existing album</span></span>
+          </div>
+          <div class="prompt-option-body">
+            <select id="prompt-existing-album" class="select prompt-select" aria-label="Existing album"></select>
+          </div>
+        </section>
+      </div>
+      <div class="form-error" id="prompt-error" role="alert" hidden></div>
+      <div class="row-wrap modal-actions prompt-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="upload-prompt"><span data-i18n="cancel">Cancel</span></button>
+        <button class="btn btn-primary" type="button" id="prompt-upload"><svg class="ico"><use href="#i-upload"/></svg><span>Upload to this album</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== ALBUM MODAL ============================== -->
+<div class="modal-backdrop" id="album-modal" hidden>
+  <div class="modal modal-sm glass" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="album-modal-title" data-i18n="newAlbumTitle">New Album</h2>
+      <button class="icon-btn glass-btn" type="button" data-close-modal="album-modal" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="mini-label" for="album-name" data-i18n="nameLabel">Name (English)</label>
+        <input id="album-name" class="input" type="text" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="mini-label" for="album-name-fa" data-i18n="nameFaLabel">Name (Persian)</label>
+        <input id="album-name-fa" class="input" type="text" maxlength="60" dir="rtl" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="mini-label" for="album-icon" data-i18n="iconLabel">Icon</label>
+        <div class="inline-form">
+          <input id="album-icon" class="input input-icon" type="text" maxlength="4" autocomplete="off" value="📁">
+          <div class="emoji-row" id="album-emoji-row"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="mini-label" data-i18n="colorLabel">Color</label>
+        <div class="swatch-row" id="album-swatch-row"></div>
+      </div>
+      <div class="form-error" id="album-error" hidden></div>
+      <div class="row-wrap modal-actions">
+        <button class="btn btn-primary" type="button" id="album-save"><span data-i18n="saveAlbum">Save</span></button>
+        <button class="btn btn-danger" type="button" id="album-delete" hidden><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="deleteAlbum">Delete album</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== CONFIRM MODAL ============================== -->
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal modal-sm glass" role="alertdialog" aria-modal="true">
+    <div class="modal-body confirm-body">
+      <h2 id="confirm-title" class="confirm-title"></h2>
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="row-wrap modal-actions">
+        <button class="btn btn-ghost" type="button" id="confirm-cancel"><span data-i18n="cancel">Cancel</span></button>
+        <button class="btn btn-danger" type="button" id="confirm-ok"><span data-i18n="deleteBtn">Delete</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== QUICK MOVE POPOVER ============================== -->
+<div class="move-popover glass" id="move-popover" role="dialog" aria-modal="false" aria-labelledby="move-popover-title" hidden>
+  <div class="move-popover-head">
+    <span class="move-popover-title" id="move-popover-title"><svg class="ico"><use href="#i-folder"/></svg><span data-i18n="moveToAlbum">Move to Album</span></span>
+    <button class="mini-btn" type="button" id="move-popover-close" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="move-popover-list" id="move-popover-list"></div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

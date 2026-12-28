@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="iMoments">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4fafe"/>
+      <stop offset="0.5" stop-color="#cfeafb"/>
+      <stop offset="1" stop-color="#8fd3f6"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="35%" cy="26%" r="78%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.16" stop-color="#dff4ff"/>
+      <stop offset="0.4" stop-color="#7dd3fc"/>
+      <stop offset="0.68" stop-color="#0ea5e9"/>
+      <stop offset="0.88" stop-color="#0369a1"/>
+      <stop offset="1" stop-color="#075985"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="38%" cy="30%" r="55%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="10" y="10" width="492" height="492" rx="108" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="8"/>
+  <ellipse cx="256" cy="410" rx="118" ry="22" fill="#0369a1" opacity="0.22"/>
+  <circle cx="256" cy="246" r="152" fill="url(#orb)"/>
+  <ellipse cx="214" cy="196" rx="64" ry="38" fill="url(#shine)" transform="rotate(-26 214 196)"/>
+  <path d="M118 268a138 138 0 0 0 276 0 152 152 0 0 1-276 0z" fill="url(#gloss)"/>
+  <circle cx="256" cy="246" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5"/>
+</svg>
